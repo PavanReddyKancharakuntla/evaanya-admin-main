@@ -17,6 +17,7 @@ const ADMIN_EMAILS = [
     'admin@evaanya.com',
     'praneetharavapalli@gmail.com',
     'praneethpv2@gmail.com',  // Has both admin and designer access
+    'pavanreddykancharakuntla@gmail.com',
 ];
 
 // Designers can access template management pages only
