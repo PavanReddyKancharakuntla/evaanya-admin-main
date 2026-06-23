@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user is an admin
+    function isAdmin() {
+      return request.auth != null && 
+             (request.auth.token.email in ['admin@evaanya.com', 'praneetharavapalli@gmail.com', 'praneethpv2@gmail.com'] ||
+              request.auth.token.email.matches('.*@evaanya[.]com'));
+    }
+
+    // Helper function to check if user is a designer
+    function isDesigner() {
+      return request.auth != null && 
+             request.auth.token.email in ['anjaly@tamadamedia.com', 'designer@evaanya.com', 'designs@evaanya.com', 'praneethpv2@gmail.com'];
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      allow write: if request.auth != null && (request.auth.uid == userId || isAdmin());
+
+      match /profile/{document=**} {
+        allow read, write: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      }
+
+      match /projects/{projectId} {
+         allow read: if request.auth != null && (request.auth.uid == userId || isAdmin() || isDesigner());
+         allow write: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      }
+    }
+
+    // Templates Collection
+    match /templates/{templateId} {
+      allow read: if true; // Public read
+      allow write: if isAdmin() || isDesigner();
+    }
+
+    // Template Products Collection
+    match /template_products/{productId} {
+      allow read: if true; // Public read
+      allow write: if isAdmin() || isDesigner();
+    }
+
+    // Room Config Collection (Categories)
+    match /room_config/{configId} {
+      allow read: if true; // Public read
+      allow write: if isAdmin() || isDesigner();
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
